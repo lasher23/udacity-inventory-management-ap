@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"strconv"
 	"sync"
 	"time"
 
@@ -162,6 +163,8 @@ func main() {
 // @Param maxPrice query number false "Filter by maximum price"
 // @Param sortBy query string false "Sort by field (name, stock, price)"
 // @Param sortOrder query string false "Sort order (asc, desc)"
+// @Param offset query int false "Pagination offset"
+// @Param limit query int false "Pagination limit"
 // @Tags items
 // @Accept json
 // @Produce json
@@ -175,10 +178,36 @@ func getItems(c *gin.Context) {
 		query = query.Where("name ILIKE ?", "%"+name+"%")
 	}
 	if minStock := c.Query("minStock"); minStock != "" {
-		query = query.Where("stock >= ?", minStock)
+		minStockInt, err := strconv.Atoi(minStock)
+		if err != nil {
+			c.JSON(400, ApiError{Message: "minStock must be an integer"})
+			return
+		}
+		query = query.Where("stock >= ?", minStockInt)
 	}
 	if maxPrice := c.Query("maxPrice"); maxPrice != "" {
-		query = query.Where("price <= ?", maxPrice)
+		maxPriceFloat, err := strconv.ParseFloat(maxPrice, 64)
+		if err != nil {
+			c.JSON(400, ApiError{Message: "maxPrice must be a number"})
+			return
+		}
+		query = query.Where("price <= ?", maxPriceFloat)
+	}
+	if offset := c.Query("offset"); offset != "" {
+		offsetInt, err := strconv.Atoi(offset)
+		if err != nil {
+			c.JSON(400, ApiError{Message: "Offset must be an integer"})
+			return
+		}
+		query = query.Offset(offsetInt)
+	}
+	if limit := c.Query("limit"); limit != "" {
+		limitInt, err := strconv.Atoi(limit)
+		if err != nil {
+			c.JSON(400, ApiError{Message: "Limit must be an integer"})
+			return
+		}
+		query = query.Limit(limitInt)
 	}
 	if sortBy := c.Query("sortBy"); sortBy != "" {
 		direction := c.DefaultQuery("sortOrder", "asc")

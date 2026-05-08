@@ -58,6 +58,18 @@ const docTemplate = `{
                         "description": "Sort order (asc, desc)",
                         "name": "sortOrder",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Pagination offset",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Pagination limit",
+                        "name": "limit",
+                        "in": "query"
                     }
                 ],
                 "responses": {

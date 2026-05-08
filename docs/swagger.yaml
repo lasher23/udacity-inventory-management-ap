@@ -49,6 +49,14 @@ paths:
         in: query
         name: sortOrder
         type: string
+      - description: Pagination offset
+        in: query
+        name: offset
+        type: integer
+      - description: Pagination limit
+        in: query
+        name: limit
+        type: integer
       produces:
       - application/json
       responses:
