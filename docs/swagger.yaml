@@ -1,0 +1,174 @@
+basePath: /api/v1
+definitions:
+  main.ApiError:
+    properties:
+      message:
+        type: string
+    type: object
+  main.Item:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      price:
+        type: number
+      stock:
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: This is a simple inventory management API built with Go, Gin, and GORM.
+  title: Inventory Management API
+  version: "1.0"
+paths:
+  /items:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all items in the inventory
+      parameters:
+      - description: Filter by item name (partial match)
+        in: query
+        name: name
+        type: string
+      - description: Filter by minimum stock
+        in: query
+        name: minStock
+        type: integer
+      - description: Filter by maximum price
+        in: query
+        name: maxPrice
+        type: number
+      - description: Sort by field (name, stock, price)
+        in: query
+        name: sortBy
+        type: string
+      - description: Sort order (asc, desc)
+        in: query
+        name: sortOrder
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.Item'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ApiError'
+      summary: Get all items
+      tags:
+      - items
+    post:
+      consumes:
+      - application/json
+      description: Add a new item to the inventory
+      parameters:
+      - description: Item to create
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/main.Item'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/main.Item'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ApiError'
+      summary: Create a new item
+      tags:
+      - items
+  /items/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove an item from the inventory
+      parameters:
+      - description: Item ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ApiError'
+      summary: Delete an item
+      tags:
+      - items
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a single item by its ID
+      parameters:
+      - description: Item ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.Item'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ApiError'
+      summary: Get item by ID
+      tags:
+      - items
+    put:
+      consumes:
+      - application/json
+      description: Update the details of an existing item in the inventory
+      parameters:
+      - description: Item ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Item to update
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/main.Item'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.Item'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/main.ApiError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/main.ApiError'
+      summary: Update an existing item
+      tags:
+      - items
+swagger: "2.0"
